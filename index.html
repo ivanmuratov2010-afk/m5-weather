@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f1d">
+<title>M5 Weather — домашняя метеостанция</title>
+<style>
+:root{color-scheme:dark;--bg:#080e1b;--panel:#111b2d;--panel2:#0d1728;--line:#22314a;--muted:#91a2bc;--text:#eef5ff;--cyan:#51d8ef;--blue:#729cff;--green:#57d69a;--orange:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#152b4a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#45d9ee,#477cf6);display:grid;place-items:center;color:#071321;font-weight:900;font-size:19px;box-shadow:0 8px 30px #37bde533}.brand h1{font-size:21px;margin:0;letter-spacing:.2px}.sub{color:var(--muted);font-size:13px}.status{border:1px solid var(--line);background:#101b2c;padding:9px 13px;border-radius:99px;color:var(--muted);font-size:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8997aa;margin-right:7px}.dot.ok{background:var(--green);box-shadow:0 0 12px #57d69a88}.hero{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:16px}.hero h2{font-size:25px;margin:0 0 3px}.hero p{margin:0;color:var(--muted)}.updated{color:var(--muted);font-size:12px;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.chart-card,.bottom-card{background:linear-gradient(145deg,#142139,#0e1829);border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:0 12px 35px #0002}.metric-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}.ico{width:34px;height:34px;border-radius:11px;background:#20344f;display:grid;place-items:center;font-size:17px}.value{font-size:35px;font-weight:750;letter-spacing:-1.3px;margin:13px 0 2px}.unit{font-size:17px;color:#b8c7dc;font-weight:500}.hint{font-size:12px;color:var(--muted)}.section-title{font-size:17px;margin:27px 0 12px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chart-card{min-height:255px}.chart-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.chart-top h3{margin:0;font-size:15px}.chart-top span{color:var(--muted);font-size:12px}.chart{width:100%;height:175px;display:block;margin-top:12px}.bottom{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:14px}.bottom-card h3{font-size:14px;margin:0 0 12px;color:#c5d3e7}.big-status{font-size:19px;font-weight:700}.good{color:var(--green)}.warn{color:var(--orange)}.extremes{display:flex;justify-content:space-between;gap:12px}.extremes strong{display:block;font-size:22px;margin-top:4px}.extremes small{color:var(--muted)}.footer{margin-top:24px;color:#71829c;font-size:12px;text-align:center}.error{color:var(--orange)}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr 1fr}.bottom-card:first-child{grid-column:1/-1}}
+@media(max-width:560px){.wrap{padding:20px 13px 35px}.top{align-items:flex-start}.brand h1{font-size:18px}.status{font-size:11px;padding:8px}.hero h2{font-size:22px}.cards{gap:9px}.card{padding:14px;border-radius:16px}.value{font-size:29px}.charts{grid-template-columns:1fr}.bottom{grid-template-columns:1fr 1fr}.bottom-card:first-child{grid-column:1/-1}.updated{max-width:115px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">M5</div><div><h1>M5 Weather</h1><div class="sub">Домашняя метеостанция</div></div></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="connection">Подключение…</span></div>
+</header>
+<section class="hero">
+  <div><h2>Погода в помещении</h2><p>Данные с M5StickC Plus2 · ThingSpeak</p></div>
+  <div class="updated">Последнее обновление<br><strong id="updated">—</strong></div>
+</section>
+<section class="cards">
+  <article class="card"><div class="metric-head"><span>Температура</span><span class="ico">🌡️</span></div><div class="value" id="temp">—<span class="unit"> °C</span></div><div class="hint" id="tempHint">Ожидание данных</div></article>
+  <article class="card"><div class="metric-head"><span>Влажность</span><span class="ico">💧</span></div><div class="value" id="humidity">—<span class="unit"> %</span></div><div class="hint" id="humHint">Ожидание данных</div></article>
+  <article class="card"><div class="metric-head"><span>Максимум</span><span class="ico">↗️</span></div><div class="value" id="max">—<span class="unit"> °C</span></div><div class="hint">За всё время по данным канала</div></article>
+  <article class="card"><div class="metric-head"><span>Минимум</span><span class="ico">↘️</span></div><div class="value" id="min">—<span class="unit"> °C</span></div><div class="hint">За всё время по данным канала</div></article>
+</section>
+<h2 class="section-title">История измерений</h2>
+<section class="charts">
+  <article class="chart-card"><div class="chart-top"><h3>Температура</h3><span>°C · последние 100 точек</span></div><canvas class="chart" id="tempChart"></canvas></article>
+  <article class="chart-card"><div class="chart-top"><h3>Влажность</h3><span>% · последние 100 точек</span></div><canvas class="chart" id="humChart"></canvas></article>
+</section>
+<section class="bottom">
+  <article class="bottom-card"><h3>Оценка микроклимата</h3><div class="big-status" id="roomStatus">Ждём измерения</div><div class="hint" id="roomAdvice">Когда появятся данные, здесь будет оценка.</div></article>
+  <article class="bottom-card"><h3>Последнее измерение</h3><div class="extremes"><div><small>Температура</small><strong id="lastTemp">—</strong></div><div><small>Влажность</small><strong id="lastHum">—</strong></div></div></article>
+  <article class="bottom-card"><h3>Часовой пояс</h3><div class="big-status">Москва</div><div class="hint" id="clock">—</div></article>
+</section>
+<div class="footer">M5 Weather · Источник данных: ThingSpeak · Обновление примерно раз в 20 секунд</div>
+</div>
+<script>
+const CHANNEL_ID = "3622532";
+const FEED_URL = `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?results=100`;
+const $ = id => document.getElementById(id);
+let previous = "";
+function fmt(v,d=1){return Number.isFinite(Number(v))?Number(v).toFixed(d):"—"}
+function setMetric(id,v,u){$(id).innerHTML=(v===null||v===undefined||v===""?"—":fmt(v)) + `<span class="unit"> ${u}</span>`}
+function drawChart(canvasId, values, stroke, suffix){
+ const c=$(canvasId), rect=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+ c.width=Math.max(300,rect.width)*dpr;c.height=175*dpr;
+ const ctx=c.getContext("2d");ctx.scale(dpr,dpr);
+ const w=c.width/dpr,h=175,p={l:34,r:8,t:12,b:23}, innerW=w-p.l-p.r,innerH=h-p.t-p.b;
+ ctx.clearRect(0,0,w,h);
+ const valid=values.map(Number).filter(Number.isFinite);
+ if(valid.length<2){ctx.fillStyle="#91a2bc";ctx.font="13px system-ui";ctx.fillText("Пока недостаточно измерений",p.l,85);return}
+ let min=Math.min(...valid),max=Math.max(...valid);if(min===max){min-=1;max+=1}
+ const pad=(max-min)*.15;min-=pad;max+=pad;
+ ctx.font="10px system-ui";ctx.fillStyle="#91a2bc";ctx.strokeStyle="#263650";ctx.lineWidth=1;
+ for(let i=0;i<4;i++){let y=p.t+i*innerH/3;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();let val=max-i*(max-min)/3;ctx.fillText(val.toFixed(1),2,y+3)}
+ const pts=values.map((v,i)=>({x:p.l+i*innerW/(values.length-1),y:p.t+(max-Number(v))*innerH/(max-min)})).filter(pt=>Number.isFinite(pt.y));
+ if(pts.length<2)return;
+ const grad=ctx.createLinearGradient(0,p.t,0,h-p.b);grad.addColorStop(0,stroke+"55");grad.addColorStop(1,stroke+"00");
+ ctx.beginPath();pts.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.lineTo(pts[pts.length-1].x,h-p.b);ctx.lineTo(pts[0].x,h-p.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+ ctx.beginPath();pts.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.strokeStyle=stroke;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+ const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,4,0,Math.PI*2);ctx.fillStyle=stroke;ctx.fill();
+ ctx.fillStyle="#91a2bc";ctx.fillText("Старые",p.l,h-5);ctx.textAlign="right";ctx.fillText("Новые",w-p.r,h-5);ctx.textAlign="left";
+}
+async function load(){
+ try{
+  const res=await fetch(FEED_URL,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json(),feeds=data.feeds||[];
+  const valid=feeds.filter(f=>f.field1!==null&&f.field1!==""&&f.field2!==null&&f.field2!=="");
+  if(!valid.length)throw new Error("В канале пока нет измерений");
+  const latest=valid[valid.length-1],temps=valid.map(f=>Number(f.field1)).filter(Number.isFinite),hums=valid.map(f=>Number(f.field2)).filter(Number.isFinite);
+  setMetric("temp",latest.field1,"°C");setMetric("humidity",latest.field2,"%");
+  setMetric("max",temps.length?Math.max(...temps):null,"°C");setMetric("min",temps.length?Math.min(...temps):null,"°C");
+  $("lastTemp").textContent=fmt(latest.field1)+" °C";$("lastHum").textContent=fmt(latest.field2)+" %";
+  const date=new Date(latest.created_at);
+  $("updated").textContent=date.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+  $("tempHint").textContent="Последнее значение";$("humHint").textContent="Последнее значение";
+  const t=Number(latest.field1),h=Number(latest.field2);
+  let title="Микроклимат нормальный",advice="Показатели находятся в выбранном диапазоне.",cls="good";
+  if(t<18||t>26||h<30||h>60){title="Есть отклонения";advice="Проверь температуру и влажность в помещении.";cls="warn"}
+  $("roomStatus").textContent=title;$("roomStatus").className="big-status "+cls;$("roomAdvice").textContent=advice;
+  drawChart("tempChart",temps,"#51d8ef","°C");drawChart("humChart",hums,"#729cff","%");
+  $("dot").classList.add("ok");$("connection").textContent="Данные получены";
+  previous=latest.entry_id;
+ }catch(e){
+  $("dot").classList.remove("ok");$("connection").textContent="Нет новых данных";
+  $("roomAdvice").textContent=e.message;
+  if(e.message.includes("пока нет"))$("roomStatus").textContent="Ожидание первой записи";
+ }
+}
+function clock(){ $("clock").textContent=new Date().toLocaleTimeString("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+load();clock();setInterval(load,20000);setInterval(clock,1000);window.addEventListener("resize",()=>load());
+</script>
+</body>
+</html>
